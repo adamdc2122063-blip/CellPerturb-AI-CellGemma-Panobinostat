@@ -1,124 +1,110 @@
-# CellPerturb AI: Exploring CellGemma for Drug-Induced Transcriptional Response Prediction
-
-**Project type:** Independent computational biology learning project  
-**Status:** Exploratory proof-of-concept; not experimentally validated  
-**Model:** Google CellGemma E4B  
-**Perturbation example:** Panobinostat, 0.5 µM  
-**Cell context:** A549  
-**Perturbation resources:** Tahoe dataset and matching Tahoe ExpressionDecoder
-
-## Overview
-
-CellPerturb AI is an exploratory project to learn how a biological foundation model can be applied to cellular perturbation analysis.
-
-For this first project, CellGemma was run on a Tahoe A549 control-cell profile with a Panobinostat perturbation prompt. The workflow explored the model's two-stage design:
-
-1. **CellGemma generation:** generate a ranked list of predicted residual gene-expression changes (`+GENE` and `-GENE`).
-2. **Expression reconstruction:** use the matching Tahoe ExpressionDecoder to reconstruct numerical expression estimates from ranked predictions.
-
-The predicted gene list was then explored using Gene Ontology Biological Process and Reactome over-representation analysis.
-
-This repository is a learning and implementation record. It does **not** establish a new Panobinostat mechanism, therapeutic effect, or experimentally validated drug response.
-
-## Research question
-
-Can CellGemma be used to generate and explore a drug-associated transcriptional response signature for Panobinostat in an A549 cell context, and what biological themes are represented in the predicted genes?
-
-## Computational setup
-
-The project was developed in Google Colab using an NVIDIA Tesla T4 GPU.
-
-| Component | Configuration used |
-|---|---|
-| Model | `google/cellgemma-e4b` |
-| Cell context | A549 |
-| Dataset / decoder | Tahoe |
-| Control profile | First profile in bundled Tahoe control sample |
-| Perturbation | Panobinostat |
-| Prompt concentration | 0.5 µM |
-| Quantization | 4-bit NF4 |
-| Generation temperature | 0.7 |
-| Expanded generation limit | 1,024 new tokens |
-| GPU | NVIDIA Tesla T4 |
-
-The project used the CellGemma checkpoint, tokenizer, bundled control-cell sample, Tahoe decoder, and global mean-shift values from the official model repository.
-
-## Workflow
-
-1. Set up the Colab environment and load CellGemma E4B with 4-bit NF4 quantization.
-2. Load the Tahoe control-cell sample and matching Tahoe ExpressionDecoder.
-3. Prepare a control expression profile and mean-shift baseline.
-4. Construct a Panobinostat perturbation prompt using the model's expected prompt structure.
-5. Generate a ranked signed gene list.
-6. Explore numerical expression reconstruction using the Tahoe decoder.
-7. Perform separate enrichment analyses for predicted upregulated and downregulated genes, using the Tahoe gene universe as the background.
-8. Review biological themes and document limitations.
-
-## Exploratory output summary
-
-The expanded generation produced:
-
-- 248 unique first-occurrence upregulated gene predictions.
-- 250 unique first-occurrence downregulated gene predictions.
-- 14 repeated entries recorded during parsing.
-
-Selected genes with relatively large reconstructed residuals included SERPINE1, FNDC3B, MDM2, CA12, SMAD3, NDRG1, SOD2, HSP90B1, HSPA5, and MYH9.
-
-Preliminary enrichment analysis highlighted themes including:
-
-- RHO GTPase cycle and RHO GTPase effectors.
-- RAC1 GTPase cycle.
-- Cytoskeletal organization and filopodium assembly.
-- RNA deadenylation and degradation.
-- Signal transduction, protein ubiquitination, focal adhesion, and chromatin remodeling.
-
-These outputs are **model-derived exploratory results**. Enrichment indicates over-representation of genes in annotated gene sets; it does not demonstrate pathway activation or inhibition.
-
-## Important methodological limitations
-
-Please read this section before interpreting or reusing the results.
-
-1. **Single control profile and single perturbation.** The demonstration used one A549 control profile and one Panobinostat condition. It is not a multi-replicate or dose-response experiment.
-2. **Training-domain overlap.** Tahoe is a CellGemma perturbation-data domain. This demonstration should not be described as independent validation or as a confirmed unseen-compound test.
-3. **4-bit quantization.** The model was run using 4-bit NF4 quantization to fit the available T4 GPU. Predictive accuracy under this quantization setting was not independently benchmarked in this project.
-4. **Decoder implementation audit required.** The numerical reconstruction was implemented in a custom notebook function. Its feature encoding and outputs have not yet been verified line-by-line against Google's complete official inference implementation. Therefore, reconstructed numerical values and downstream enrichment results should be treated as provisional until this parity check is completed.
-5. **No experimental validation.** No new wet-lab experiments were performed. The project does not establish that Panobinostat causes the predicted changes in A549 cells.
-6. **Exploratory enrichment.** Pathway results depend on the selected gene list, gene-set libraries, and background universe. Related pathway terms can share many genes.
-
-## Repository structure
-
+CellPerturb AI: Exploring Panobinostat Responses in A549 Cells with CellGemma
+An exploratory computational biology project using Google's CellGemma E4B model to generate a candidate transcriptional response signature for panobinostat in an A549 cell context.
+> **Project status:** Exploratory proof of concept. The predictions and pathway enrichments have not been experimentally validated. The custom numerical decoder reconstruction still requires verification against Google's official inference implementation.
+Project at a glance
+Item	Description
+Model	Google CellGemma E4B
+Cell context	A549
+Perturbation	Panobinostat, 0.5 µM
+Perturbation resources	Tahoe control sample and Tahoe ExpressionDecoder
+Environment	Google Colab
+GPU used	NVIDIA Tesla T4
+Model loading	4-bit NF4 quantization
+Analysis	Signed gene prediction, exploratory expression reconstruction, GO Biological Process and Reactome enrichment
+Project overview
+CellPerturb AI is an independent learning project exploring how a biological foundation model can be used to generate hypotheses about drug-associated changes in gene expression.
+For this first project, CellGemma was prompted with a Tahoe A549 control-cell expression profile and a panobinostat perturbation description. The model generated a ranked list of signed gene predictions (`+GENE` and `-GENE`). A matching Tahoe ExpressionDecoder was then used in a custom notebook implementation to explore numerical expression reconstruction. The predicted gene sets were examined using Gene Ontology Biological Process and Reactome over-representation analysis.
+The project asks:
+Can CellGemma generate a biologically interpretable candidate gene signature for panobinostat in an A549 cell context, and what annotated biological themes are represented in that signature?
+This is a computational exploration, not a new experimental study of panobinostat.
+Workflow
+Environment setup: configure Google Colab and load the CellGemma E4B checkpoint using 4-bit NF4 quantization to fit the available GPU memory.
+Control context: load a Tahoe A549 control-cell profile and the matching Tahoe decoder resources.
+Perturbation prompt: provide the panobinostat perturbation description at 0.5 µM using the model prompt format.
+Gene prediction: generate and parse the model's signed gene list.
+Expression reconstruction: apply a custom notebook implementation of the Tahoe ExpressionDecoder to explore numerical expression estimates.
+Pathway exploration: run separate enrichment analyses for the predicted upregulated and downregulated gene sets, using the Tahoe gene universe as the background.
+Interpretation: review recurring biological themes and document technical and biological limitations.
+Exploratory results
+The expanded model generation yielded the following parsed predictions:
+248 unique first-occurrence upregulated gene predictions.
+250 unique first-occurrence downregulated gene predictions.
+14 repeated entries identified during parsing.
+Examples of genes with relatively large reconstructed residuals included `SERPINE1`, `FNDC3B`, `MDM2`, `CA12`, `SMAD3`, `NDRG1`, `SOD2`, `HSP90B1`, `HSPA5`, and `MYH9`.
+Preliminary enrichment analysis highlighted annotated themes including:
+RHO GTPase cycle and RHO GTPase effectors.
+RAC1 GTPase cycle.
+Cytoskeletal organization and filopodium assembly.
+RNA deadenylation and degradation.
+Signal transduction, protein ubiquitination, focal adhesion, and chromatin remodeling.
+These are model-derived exploratory signals. Over-representation of genes in an annotated pathway does not establish that the pathway is activated or inhibited. The numerical reconstruction and downstream analyses should be regarded as provisional until the decoder implementation has been audited.
+Repository contents
 ```text
-CellPerturb-AI/
+CellPerturb-AI-CellGemma-Panobinostat/
 ├── README.md
 ├── REFERENCES.md
 ├── requirements.txt
 ├── .gitignore
 ├── notebooks/
-│   └── panobinostat_tahoe_a549.ipynb   # add exported Colab notebook
+│   ├── README.md
+│   └── CellPerturb_AI_Panobinostat.ipynb
 ├── results/
-│   └── README.md                      # add small, shareable derived outputs
+│   ├── README.md
+│   ├── panobinostat_A549_full_results.csv
+│   ├── panobinostat_downregulated_pathways.csv
+│   ├── panobinostat_duplicates.csv
+│   ├── panobinostat_expression_arrays.npz
+│   ├── panobinostat_metadata.json
+│   ├── panobinostat_raw_prediction.txt
+│   └── panobinostat_upregulated_pathways.csv
 └── figures/
-    └── README.md                      # add figures generated by the notebook
+    └── README.md
 ```
-
-## Reproducing the work
-
-The recommended starting point is the exported Google Colab notebook in `notebooks/`.
-
-1. Open the notebook in Google Colab.
-2. Select a GPU runtime if available.
-3. Install the Python dependencies listed in `requirements.txt`, while retaining the PyTorch/CUDA build supplied by the Colab runtime.
-4. Load the CellGemma checkpoint and the corresponding Tahoe resources from the official Hugging Face repository.
-5. Run the notebook cells in order.
-
-The model weights and source dataset files are not included in this GitHub repository. They should be obtained from their official sources and used in accordance with their respective terms.
-
-## Responsible interpretation
-
-This project is intended to demonstrate technical learning and exploratory computational analysis. Predicted gene directions, reconstructed expression estimates, and pathway enrichments are hypotheses for further investigation—not experimental findings, clinical evidence, or therapeutic recommendations.
-
-## Acknowledgements
-
-- Google / Google DeepMind for CellGemma and its documentation.
-- The Tahoe perturbation dataset contributors.
-- The open-source Python ecosystem, including PyTorch, Transformers, Hugging Face Hub, pandas, NumPy, SciPy, and GSEApy.
+Output files
+File	Contents
+`panobinostat_A549_full_results.csv`	Consolidated gene-level prediction and analysis results
+`panobinostat_upregulated_pathways.csv`	Enrichment results for the predicted upregulated gene set
+`panobinostat_downregulated_pathways.csv`	Enrichment results for the predicted downregulated gene set
+`panobinostat_duplicates.csv`	Repeated gene entries identified during prediction parsing
+`panobinostat_expression_arrays.npz`	Saved numerical expression arrays used by the analysis
+`panobinostat_metadata.json`	Metadata describing the saved analysis output
+`panobinostat_raw_prediction.txt`	Raw text generated by the model
+The exported Colab notebook is in `notebooks/`. The result files are in `results/`. Figures can be added to `figures/` as the visual analysis is developed.
+Computational configuration
+Setting	Value
+Checkpoint	`google/cellgemma-e4b`
+Decoder domain	Tahoe
+Cell line	A549
+Perturbation	Panobinostat
+Concentration in prompt	0.5 µM
+Quantization	4-bit NF4
+Generation temperature	0.7
+Expanded generation limit	1,024 new tokens
+GPU	NVIDIA Tesla T4
+The analysis used one A549 control profile from the bundled Tahoe control sample. It was not a replicate-based or dose-response analysis.
+Re-running the notebook
+The exported notebook in `notebooks/CellPerturb_AI_Panobinostat.ipynb` is the best starting point for reviewing the workflow.
+Open the notebook in Google Colab.
+Select a GPU runtime if one is available.
+Follow the notebook's setup cells. Retain the PyTorch/CUDA build supplied by the Colab runtime where applicable.
+Retrieve the CellGemma checkpoint and Tahoe resources from their original source.
+Run the cells in order and compare the generated files with the saved outputs in `results/`.
+The model weights and source Tahoe data are not included in this repository. Access and use them according to the terms provided by their original hosts. Because hosted environments and package versions can change, the notebook may require dependency adjustments when rerun.
+Limitations and interpretation
+Please consider these limitations before interpreting or reusing the outputs:
+Single control profile: the demonstration used one A549 control profile, one perturbation, and one concentration. It does not estimate biological variability or dose dependence.
+Training-domain overlap: Tahoe is a CellGemma perturbation-data domain. This analysis should not be presented as independent external validation or as proof of generalization to an unseen perturbation domain.
+Decoder implementation requires an audit: numerical reconstruction was implemented in a custom notebook function. Its feature encoding and outputs have not yet been verified line by line against Google's complete official inference implementation. Reconstructed numerical values and results that depend on them are therefore provisional.
+Quantization was not benchmarked: 4-bit NF4 quantization was used to fit the available T4 GPU, but its effect on prediction quality was not independently measured here.
+No experimental validation: no new wet-lab experiments were performed. The predictions do not establish that panobinostat causes these changes in A549 cells.
+Enrichment is descriptive: enriched terms depend on the input gene list, annotations, and selected background universe. Related terms can share genes, and enrichment does not by itself measure pathway activity.
+Accordingly, this repository should be viewed as a transparent learning and implementation project that generates hypotheses for further computational and experimental assessment.
+References and resources
+CellGemma E4B model repository
+CellGemma model information
+GSEApy documentation
+Gene Ontology
+Reactome
+See `REFERENCES.md` for the resource list and data/model terms.
+Acknowledgements
+Thanks to Google / Google DeepMind for CellGemma and its documentation, the Tahoe perturbation-data contributors, and the open-source scientific Python ecosystem used in this project.
