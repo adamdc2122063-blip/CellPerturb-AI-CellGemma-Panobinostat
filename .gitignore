@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Local environments
+.venv/
+venv/
+env/
+
+# Secrets and credentials
+.env
+.env.*
+*token*
+*secret*
+
+# Large source data and model checkpoints (do not commit)
+*.h5ad
+*.h5
+*.hdf5
+*.safetensors
+*.bin
+*.pt
+*.pth
+data/
+model_cache/
+.cache/
+huggingface/

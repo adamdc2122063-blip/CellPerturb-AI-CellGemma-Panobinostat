@@ -1,0 +1,12 @@
+# Colab supplied the CUDA-enabled PyTorch build used in this project.
+# Do not replace it blindly with a generic CPU build.
+transformers==5.26.0
+huggingface-hub==2.6.0
+accelerate==1.16.0
+bitsandbytes==0.50.2
+safetensors==0.8.0
+numpy
+pandas==2.2.3
+scipy
+matplotlib
+gseapy
